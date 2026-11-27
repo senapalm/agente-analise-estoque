@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="680" viewBox="0 0 1040 680" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Fluxo do agente de análise de estoque</title>
+  <desc id="descricao">A pergunta chega ao nó interpretar_pergunta. Se a intenção é consultar um produto e há um código, o fluxo passa por consultar_estoque, que retorna dados ou erro. Os demais casos seguem diretamente para montar_resposta. Ambos os caminhos terminam após a resposta.</desc>
+  <defs>
+    <marker id="seta" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#36536d"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: 'Segoe UI', Arial, sans-serif; fill: #142b40; }
+    .titulo { font-size: 30px; font-weight: 700; }
+    .no { font-size: 21px; font-weight: 700; }
+    .rotulo { font-size: 16px; fill: #334c62; }
+    .caixa { fill: #fff; stroke: #7292ad; stroke-width: 1.5; }
+    .extremo { fill: #e0ebf4; stroke: #7292ad; stroke-width: 1.5; }
+    .linha { fill: none; stroke: #36536d; stroke-width: 2; marker-end: url(#seta); }
+  </style>
+  <rect width="1040" height="680" rx="24" fill="#f4f8fb"/>
+  <g text-anchor="middle">
+    <text class="titulo" x="520" y="51">Fluxo do agente de análise de estoque</text>
+
+    <rect class="extremo" x="455" y="82" width="130" height="42" rx="21"/>
+    <text class="no" x="520" y="110">Início</text>
+    <path class="linha" d="M520 124V165"/>
+    <text class="rotulo" text-anchor="start" x="533" y="150">Pergunta</text>
+
+    <rect class="caixa" x="330" y="165" width="380" height="82" rx="14"/>
+    <text class="no" x="520" y="198">Interpretar a pergunta</text>
+    <text class="rotulo" x="520" y="223">OpenAI identifica a intenção e extrai o código</text>
+
+    <path class="linha" d="M422 247V288H265V341"/>
+    <text class="rotulo" text-anchor="end" x="251" y="313">Consulta de produto com código</text>
+    <path class="linha" d="M618 247V288H775V470H710"/>
+    <text class="rotulo" x="882" y="319">Pergunta conceitual,</text>
+    <text class="rotulo" x="882" y="341">pedido sem código</text>
+    <text class="rotulo" x="882" y="363">ou outros casos</text>
+
+    <rect class="caixa" x="105" y="341" width="320" height="70" rx="14"/>
+    <text class="no" x="265" y="370">Consultar o estoque</text>
+    <text class="rotulo" x="265" y="393">Recebe o código do produto</text>
+    <path class="linha" d="M265 411V470H330"/>
+    <text class="rotulo" text-anchor="end" x="251" y="443">Dados de estoque ou erro</text>
+
+    <rect class="caixa" x="330" y="443" width="380" height="86" rx="14"/>
+    <text class="no" x="520" y="478">Montar a resposta</text>
+    <text class="rotulo" x="520" y="504">Usa os dados da consulta ou responde diretamente</text>
+    <path class="linha" d="M520 529V582"/>
+    <text class="rotulo" text-anchor="start" x="533" y="561">Resposta</text>
+
+    <rect class="extremo" x="455" y="582" width="130" height="42" rx="21"/>
+    <text class="no" x="520" y="610">Fim</text>
+    <text class="rotulo" x="520" y="656">A conexão com a API de estoque está pendente.</text>
+  </g>
+</svg>

@@ -22,6 +22,10 @@ Se o produto não for encontrado, o agente informa que ele não consta na API. S
 - **Resposta.** Para uma consulta bem-sucedida, informe a quantidade, o estoque mínimo e a classificação conforme a tabela acima. Se o produto não for encontrado ou a consulta falhar, explique o ocorrido sem inventar dados.
 - **Limites.** Use a API apenas para leitura. Não altere registros, não exponha credenciais e mantenha a resposta no escopo de análise de estoque.
 
+## Fluxo do LangGraph
+
+![Diagrama do fluxo do agente, com os caminhos de consulta de estoque e resposta direta](docs/fluxo-langgraph.svg)
+
 ## Preparar o ambiente
 
 Instale o Python 3.10.7 e execute na raiz do projeto. Antes de criar o ambiente virtual, confirme que o comando de versão mostra `Python 3.10.7`. Se já houver um ambiente virtual de outra versão, crie um novo com o interpretador correto.
