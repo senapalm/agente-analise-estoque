@@ -1,9 +1,11 @@
 from typing import TypedDict
 
+import httpx
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel
 
-from estado import EstadoAgente, Intencao
+from estado import DadosEstoque, ErroConsulta, EstadoAgente, Intencao
+from estoque import CodigoProdutoInvalido, consultar_produto
 
 
 class Interpretacao(BaseModel):
@@ -17,6 +19,11 @@ class AtualizacaoEstado(TypedDict, total=False):
     codigo_produto: str
     resposta_conceitual: str
     resposta: str
+
+
+class AtualizacaoConsulta(TypedDict, total=False):
+    dados_estoque: DadosEstoque
+    erro_consulta: ErroConsulta
 
 
 INSTRUCOES = """Você é um assistente de análise de estoque. Responda em português.
@@ -58,6 +65,23 @@ def interpretar_pergunta(estado: EstadoAgente) -> AtualizacaoEstado:
     return atualizacao
 
 
+def consultar_estoque(estado: EstadoAgente) -> AtualizacaoConsulta:
+    try:
+        return {"dados_estoque": consultar_produto(estado["codigo_produto"])}
+    except CodigoProdutoInvalido:
+        return {"erro_consulta": "codigo_invalido"}
+    except httpx.HTTPStatusError as erro:
+        if erro.response.status_code == 404:
+            return {"erro_consulta": "produto_inexistente"}
+        if erro.response.status_code == 422:
+            return {"erro_consulta": "codigo_invalido"}
+        return {"erro_consulta": "api_indisponivel"}
+    except httpx.RequestError:
+        return {"erro_consulta": "api_indisponivel"}
+    except ValueError:
+        return {"erro_consulta": "dados_invalidos"}
+
+
 def montar_resposta(estado: EstadoAgente) -> AtualizacaoEstado:
     if "resposta" in estado:
         return {"resposta": estado["resposta"]}
@@ -69,11 +93,17 @@ def montar_resposta(estado: EstadoAgente) -> AtualizacaoEstado:
     codigo = estado.get("codigo_produto")
     if not codigo:
         return {"resposta": "Qual é o código do produto?"}
+    if estado.get("erro_consulta") == "codigo_invalido":
+        return {"resposta": "Informe um código no formato PRD-XXX, como PRD-001."}
     if estado.get("erro_consulta") == "produto_inexistente":
         return {"resposta": f"O produto {codigo} não consta na API de estoque."}
+    if estado.get("erro_consulta") == "dados_invalidos":
+        return {"resposta": f"A API retornou dados inválidos para o produto {codigo}."}
+    if estado.get("erro_consulta") == "api_indisponivel":
+        return {"resposta": "A API de estoque está indisponível. Tente novamente mais tarde."}
 
     dados = estado.get("dados_estoque")
-    if estado.get("erro_consulta") or dados is None:
+    if dados is None:
         return {"resposta": f"Não consegui classificar o estoque do produto {codigo}."}
 
     quantidade = dados["quantidade"]

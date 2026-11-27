@@ -3,7 +3,7 @@ from typing import Callable, Literal
 from langgraph.graph import END, START, StateGraph
 
 from estado import EstadoAgente
-from nos import interpretar_pergunta, montar_resposta
+from nos import AtualizacaoConsulta, consultar_estoque, interpretar_pergunta, montar_resposta
 
 
 def escolher_proximo_no(
@@ -18,11 +18,9 @@ def escolher_proximo_no(
     return "montar_resposta"
 
 
-def consulta_indisponivel(estado: EstadoAgente) -> dict[str, str]:
-    return {"erro_consulta": "api_indisponivel"}
-
-
-def criar_agente(consulta: Callable[[EstadoAgente], dict] = consulta_indisponivel):
+def criar_agente(
+    consulta: Callable[[EstadoAgente], AtualizacaoConsulta] = consultar_estoque,
+):
     fluxo = StateGraph(EstadoAgente)
     fluxo.add_node("interpretar_pergunta", interpretar_pergunta)
     fluxo.add_node("consultar_estoque", consulta)

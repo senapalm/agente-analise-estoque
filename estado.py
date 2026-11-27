@@ -1,6 +1,9 @@
 from typing import Literal, TypedDict
 
 Intencao = Literal["consulta_produto", "pergunta_conceitual", "fora_do_escopo"]
+ErroConsulta = Literal[
+    "codigo_invalido", "produto_inexistente", "api_indisponivel", "dados_invalidos"
+]
 
 
 class DadosEstoque(TypedDict):
@@ -22,6 +25,6 @@ class EstadoAgente(EntradaAgente, total=False):
 
     # O nó de consulta registra os dados validados ou o estado da falha.
     dados_estoque: DadosEstoque
-    erro_consulta: Literal["produto_inexistente", "api_indisponivel", "dados_invalidos"]
+    erro_consulta: ErroConsulta
 
     resposta: str

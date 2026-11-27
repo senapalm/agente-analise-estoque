@@ -45,3 +45,12 @@ py -3.10 -m venv .venv
 ```
 
 A saída esperada é “Ambiente Python do Projeto Agente de IA pronto.” A execução inicial verifica o ambiente e usa apenas a biblioteca padrão do Python.
+
+## Consultar o estoque pelo agente
+
+Inicie a [API de estoque do professor](https://github.com/wangsouza/api-estoque) em `http://127.0.0.1:8000`. Com `OPENAI_API_KEY` definida no PowerShell, execute na pasta do agente:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py "Qual é o estoque do produto PRD-001?"
+```

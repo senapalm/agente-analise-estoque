@@ -49,6 +49,6 @@
 
     <rect class="extremo" x="455" y="582" width="130" height="42" rx="21"/>
     <text class="no" x="520" y="610">Fim</text>
-    <text class="rotulo" x="520" y="656">A conexão com a API de estoque está pendente.</text>
+    <text class="rotulo" x="520" y="656">A consulta lê os dados da API de estoque local.</text>
   </g>
 </svg>
