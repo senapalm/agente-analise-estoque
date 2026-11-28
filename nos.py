@@ -1,3 +1,4 @@
+import logging
 from typing import TypedDict
 
 import httpx
@@ -6,6 +7,9 @@ from pydantic import BaseModel
 
 from estado import DadosEstoque, ErroConsulta, EstadoAgente, Intencao
 from estoque import CodigoProdutoInvalido, consultar_produto
+
+
+logger = logging.getLogger(__name__)
 
 
 class Interpretacao(BaseModel):
@@ -49,10 +53,16 @@ def interpretar_pergunta(estado: EstadoAgente) -> AtualizacaoEstado:
             text_format=Interpretacao,
             store=False,
         ).output_parsed
-    except OpenAIError:
+    except OpenAIError as erro:
+        logger.warning(
+            "Falha ao interpretar pergunta com a OpenAI (%s, HTTP %s).",
+            type(erro).__name__,
+            getattr(erro, "status_code", "indisponível"),
+        )
         return {"resposta": "Não consegui interpretar sua pergunta no momento."}
 
     if resultado is None:
+        logger.warning("A OpenAI não retornou uma interpretação estruturada.")
         return {"resposta": "Não consegui interpretar sua pergunta no momento."}
 
     atualizacao: AtualizacaoEstado = {"intencao": resultado.intencao}

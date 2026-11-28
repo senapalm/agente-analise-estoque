@@ -54,3 +54,45 @@ Inicie a [API de estoque do professor](https://github.com/wangsouza/api-estoque)
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py "Qual é o estoque do produto PRD-001?"
 ```
+
+## Endpoint do agente para o n8n
+
+Com as dependências instaladas e a variável `OPENAI_API_KEY` definida no
+PowerShell, inicie o servidor HTTP do agente na porta 8001. A API de estoque
+do professor continua na porta 8000.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api_agente:app --host 0.0.0.0 --port 8001
+```
+
+O servidor escuta nas interfaces do Windows para receber a chamada do
+Docker Desktop. Use essa configuração em ambiente local com firewall ativo.
+No n8n, o nó HTTP Request deve enviar um `POST` para
+`http://host.docker.internal:8001/consultar`, com corpo JSON contendo
+`pergunta`. A resposta JSON contém o campo `resposta`. Se a pergunta
+estiver ausente, vazia ou tiver mais de 1000 caracteres, o servidor retorna
+HTTP 422.
+
+Para testar no Windows, execute em outro PowerShell.
+
+```powershell
+$corpo = @{ pergunta = 'Quando o estoque fica baixo?' } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/consultar -ContentType 'application/json' -Body $corpo
+```
+
+## Testar o workflow no n8n
+
+Com o Uvicorn rodando, abra o editor do n8n em `http://127.0.0.1:5678` e
+importe [workflow-n8n.json](workflow-n8n.json) pelo menu **Import from File**.
+No canvas, clique em **Execute workflow** para executar o fluxo completo.
+Quando o Webhook estiver em escuta, envie uma pergunta pelo PowerShell.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5678/webhook-test/agente-estoque -ContentType 'application/json' -Body '{"pergunta":"Quando o estoque fica baixo?"}'
+```
+
+O fluxo encaminha a pergunta ao Python e devolve o corpo JSON e o status
+HTTP recebidos. Use o webhook de teste na instalação local.
+
+As entradas, os resultados esperados e as respostas observadas estão em
+[Evidências dos testes](docs/evidencias-testes.md).
