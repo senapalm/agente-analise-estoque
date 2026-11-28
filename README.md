@@ -96,3 +96,21 @@ HTTP recebidos. Use o webhook de teste na instalação local.
 
 As entradas, os resultados esperados e as respostas observadas estão em
 [Evidências dos testes](docs/evidencias-testes.md).
+
+## Chat local e inicialização no Windows
+
+Com Docker Desktop instalado e as dependências do agente instaladas na
+`.venv`, execute `.\iniciar.bat`. O script reutiliza o contêiner `n8n`
+quando ele existe e inicia a API de estoque, a API do agente e a interface.
+Se precisar iniciar o agente e `OPENAI_API_KEY` estiver ausente, a janela
+do agente pede a chave sem exibi-la. Mantenha as janelas dos serviços abertas.
+
+O script procura a API de estoque em `..\api-estoque`, com o ambiente
+virtual preparado conforme o README do professor. Para usar outro caminho,
+defina a variável `API_ESTOQUE_DIR` antes de executar o arquivo.
+
+O chat abre em `http://127.0.0.1:8002` e o n8n em `http://127.0.0.1:5678`.
+O chat chama a API do agente na porta 8001. O farol fica verde quando a
+API responde e anuncia a rota de consulta, e vermelho quando está
+indisponível. A verificação cobre o servidor do agente. A OpenAI e a API
+de estoque são chamadas durante o processamento da pergunta, conforme o caso.
